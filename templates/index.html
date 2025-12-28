@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Nova Band{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="text-center">
+        <h1 class="text-4xl font-bold text-white mb-4">
+            <i class="fas fa-tv text-nova-purple"></i>
+            Nova Band Dashboard
+        </h1>
+        <p class="text-white/60 text-lg">Manage messages for your OLED display</p>
+    </div>
+
+    <!-- Message Form -->
+    <div class="bg-white/10 backdrop-blur-md rounded-lg shadow-xl p-6 border border-white/20">
+        <h2 class="text-2xl font-bold text-white mb-4">
+            <i class="fas fa-paper-plane mr-2"></i>
+            Send New Message
+        </h2>
+        
+        <form method="POST" action="{{ url_for('send_message') }}" class="space-y-4">
+            <div>
+                <label for="content" class="block text-sm font-medium text-white/80 mb-2">
+                    Message Content
+                </label>
+                <textarea id="content" name="content" rows="3" required
+                         class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-nova-purple focus:border-transparent resize-none"
+                         placeholder="Type your message here... (will scroll on OLED display)"></textarea>
+            </div>
+            
+            <div>
+                <label for="priority" class="block text-sm font-medium text-white/80 mb-2">
+                    Priority Level
+                </label>
+                <select id="priority" name="priority" 
+                        class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-nova-purple focus:border-transparent">
+                    <option value="1">Normal</option>
+                    <option value="2">High</option>
+                    <option value="3">Urgent</option>
+                </select>
+            </div>
+            
+            <button type="submit" 
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all duration-200">
+                <i class="fas fa-send mr-2"></i>
+                Send to OLED Display
+            </button>
+        </form>
+    </div>
+
+    <!-- Messages List -->
+    <div class="bg-white/10 backdrop-blur-md rounded-lg shadow-xl p-6 border border-white/20">
+        <h2 class="text-2xl font-bold text-white mb-4">
+            <i class="fas fa-list mr-2"></i>
+            Active Messages
+        </h2>
+        
+        {% if messages %}
+            <div class="space-y-4">
+                {% for message in messages %}
+                <div class="bg-white/5 border border-white/10 rounded-lg p-4 hover:bg-white/10 transition-colors">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                                    {% if message.priority == 3 %}bg-red-500/20 text-red-300 border border-red-500/30
+                                    {% elif message.priority == 2 %}bg-yellow-500/20 text-yellow-300 border border-yellow-500/30
+                                    {% else %}bg-blue-500/20 text-blue-300 border border-blue-500/30{% endif %}">
+                                    {% if message.priority == 3 %}
+                                        <i class="fas fa-exclamation-triangle mr-1"></i>Urgent
+                                    {% elif message.priority == 2 %}
+                                        <i class="fas fa-exclamation-circle mr-1"></i>High
+                                    {% else %}
+                                        <i class="fas fa-info-circle mr-1"></i>Normal
+                                    {% endif %}
+                                </span>
+                                <span class="text-white/60 text-sm ml-3">
+                                    {{ message.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                </span>
+                            </div>
+                            <p class="text-white text-lg">{{ message.content }}</p>
+                            <p class="text-white/60 text-sm mt-2">
+                                <i class="fas fa-user mr-1"></i>
+                                By {{ message.author.username }}
+                            </p>
+                        </div>
+                        
+                        {% if message.author_id == session.user_id or session.is_admin %}
+                        <div class="ml-4">
+                            <a href="{{ url_for('delete_message', message_id=message.id) }}" 
+                               class="text-red-400 hover:text-red-300 transition-colors"
+                               onclick="return confirm('Are you sure you want to delete this message?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-inbox text-white/40 text-4xl mb-4"></i>
+                <p class="text-white/60">No messages yet. Send your first message to the OLED display!</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- ESP32 API Info -->
+    <div class="bg-white/10 backdrop-blur-md rounded-lg shadow-xl p-6 border border-white/20">
+        <h2 class="text-2xl font-bold text-white mb-4">
+            <i class="fas fa-microchip mr-2"></i>
+            ESP32 API Endpoints
+        </h2>
+        <div class="space-y-3 text-sm">
+            <div class="bg-black/20 rounded p-3">
+                <code class="text-green-400">GET /api/messages</code>
+                <p class="text-white/60 mt-1">Fetch all active messages for OLED display</p>
+            </div>
+            <div class="bg-black/20 rounded p-3">
+                <code class="text-green-400">GET /api/messages/{id}</code>
+                <p class="text-white/60 mt-1">Fetch a specific message by ID</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

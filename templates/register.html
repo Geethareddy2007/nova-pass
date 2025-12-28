@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Nova Band{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center">
+    <div class="max-w-md w-full space-y-8">
+        <div class="text-center">
+            <h2 class="mt-6 text-3xl font-extrabold text-white">
+                Create Nova Band Account
+            </h2>
+            <p class="mt-2 text-sm text-white/60">
+                Join the OLED display message system
+            </p>
+        </div>
+        
+        <div class="bg-white/10 backdrop-blur-md rounded-lg shadow-xl p-8 border border-white/20">
+            <form class="space-y-6" method="POST">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-white/80 mb-2">
+                        Username
+                    </label>
+                    <input id="username" name="username" type="text" required 
+                           class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-nova-purple focus:border-transparent"
+                           placeholder="Choose a username">
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-white/80 mb-2">
+                        Email Address
+                    </label>
+                    <input id="email" name="email" type="email" required 
+                           class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-nova-purple focus:border-transparent"
+                           placeholder="Enter your email">
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-white/80 mb-2">
+                        Password
+                    </label>
+                    <input id="password" name="password" type="password" required 
+                           class="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-md text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-nova-purple focus:border-transparent"
+                           placeholder="Create a password">
+                </div>
+                
+                <div>
+                    <button type="submit" 
+                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-gradient-to-r from-nova-purple to-nova-blue hover:from-purple-600 hover:to-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-nova-purple transition-all duration-200">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Create Account
+                    </button>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-white/60 text-sm">
+                        Already have an account? 
+                        <a href="{{ url_for('login') }}" class="text-nova-purple hover:text-purple-400 transition-colors">
+                            Sign in here
+                        </a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
